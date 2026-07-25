@@ -38,6 +38,13 @@ Skills discovered from Douyin author 齐云2036's agent skill installation guide
 | [release-notes](skills/release-notes) | Custom | Changelog & release notes generation |
 | [ui-ux-designer](skills/ui-ux-designer) | OMC designer agent | UI/UX design & implementation |
 
+#### Product & Creative Skills
+| Skill | Source | Description |
+|-------|--------|-------------|
+| [product-design](skills/product-design) | DKeken/codex-skills-alternative | Product discovery, UI/UX, prototype, and design QA workflows |
+| [creative-production](skills/creative-production) | DKeken/codex-skills-alternative | Routes ad creative, moodboard, product scene, and campaign asset requests |
+| [hyperframes](skills/hyperframes) | heygen-com/hyperframes | Produces animated videos from webpages, copy, and media assets |
+
 #### Superpowers Skills (from obra/superpowers)
 | Skill | Description |
 |-------|-------------|
