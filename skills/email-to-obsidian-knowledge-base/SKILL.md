@@ -1,6 +1,6 @@
 ---
 name: email-to-obsidian-knowledge-base
-description: Convert exported email folders into a local, source-traceable Obsidian knowledge base. Use when ingesting EML exports or IMAP-synced mail, extracting attachments, grouping email threads into projects, routing model effort by confidence, and generating linked Markdown notes with frontmatter, decisions, requirements, timelines, tasks, and source indexes.
+description: Convert exported email folders into a local, source-traceable Obsidian knowledge base. Use when exporting a selected Windows Foxmail folder to EML, ingesting EML exports or IMAP-synced mail, extracting attachments, grouping email threads into projects, routing model effort by confidence, and generating linked Markdown notes with frontmatter, decisions, requirements, timelines, tasks, and source indexes.
 ---
 
 # Email To Obsidian Knowledge Base
@@ -17,6 +17,36 @@ Accept either:
 Do not parse Foxmail `Storage/.../Mails/...` files directly. They use a private binary format. Ask the user to export the selected folders as `.eml` or use IMAP.
 
 Confirm the input scope, intended Obsidian vault path, and exclusions before processing. Treat account configuration files, credentials, and unrelated private folders as out of scope.
+
+## Windows Foxmail Export
+
+Use `scripts/export_foxmail_folder.py` only on Windows and only after the user has opened Foxmail and selected the intended account folder. The module does not read Foxmail's private storage, launch Foxmail, send mail, sync mail, or delete mail.
+
+Install its optional desktop automation dependency once:
+
+```powershell
+python -m pip install pywinauto
+```
+
+Inspect the detected Foxmail window before any UI action:
+
+```powershell
+python scripts/export_foxmail_folder.py --inspect
+```
+
+Open the export dialog for the currently selected folder without submitting it:
+
+```powershell
+python scripts/export_foxmail_folder.py --open-dialog
+```
+
+Only use automated submission after the user has verified the folder selection and output path:
+
+```powershell
+python scripts/export_foxmail_folder.py --output "<eml-export-folder>" --confirm-export
+```
+
+The script uses accessible control names for Chinese and English Foxmail. If it cannot identify the `导出邮件` / `Export Emails` command or a standard folder dialog, it stops without coordinate fallback. Complete the export manually, then continue with the normal EML workflow.
 
 ## Workflow
 
@@ -107,4 +137,3 @@ Before handing off:
 3. Verify duplicate messages and duplicate attachments are not represented as separate facts.
 4. Verify unconfirmed values are marked as pending rather than stated as final.
 5. Report message count, attachment count, project count, skipped files, and items escalated for review.
-
