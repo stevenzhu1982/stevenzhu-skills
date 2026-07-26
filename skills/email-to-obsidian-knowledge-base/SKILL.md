@@ -7,6 +7,33 @@ description: Convert exported email folders into a local, source-traceable Obsid
 
 Build a local-first, incremental knowledge base. Preserve source mail and attachments; produce concise, linked Obsidian notes rather than replacing source evidence.
 
+## First-Run Setup on Windows
+
+After cloning this repository, make the skill discoverable without copying it into a second location. Replace `<repo-path>` with the local clone path:
+
+```powershell
+$repoPath = "<repo-path>"
+$source = Join-Path $repoPath "skills\email-to-obsidian-knowledge-base"
+$target = Join-Path $env:USERPROFILE ".codex\skills\email-to-obsidian-knowledge-base"
+if (Test-Path -LiteralPath $target) { throw "Skill target already exists: $target" }
+New-Item -ItemType Directory -Path (Split-Path $target) -Force | Out-Null
+New-Item -ItemType Junction -Path $target -Target $source | Out-Null
+```
+
+Restart Codex after creating the junction so it discovers the skill. Updating the cloned repository later updates the installed skill automatically.
+
+Check the Windows/Foxmail prerequisites before the first export:
+
+```powershell
+python scripts/check_windows_foxmail.py
+```
+
+The checker reports missing requirements and does not install packages or start Foxmail. Install only the reported optional dependency when Foxmail UI export is needed:
+
+```powershell
+python -m pip install pywinauto
+```
+
 ## Input Gate
 
 Accept either:
@@ -21,12 +48,6 @@ Confirm the input scope, intended Obsidian vault path, and exclusions before pro
 ## Windows Foxmail Export
 
 Use `scripts/export_foxmail_folder.py` only on Windows and only after the user has opened Foxmail and selected the intended account folder. The module does not read Foxmail's private storage, launch Foxmail, send mail, sync mail, or delete mail.
-
-Install its optional desktop automation dependency once:
-
-```powershell
-python -m pip install pywinauto
-```
 
 Inspect the detected Foxmail window before any UI action:
 
