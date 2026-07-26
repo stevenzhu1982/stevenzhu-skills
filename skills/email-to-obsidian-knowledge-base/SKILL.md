@@ -34,6 +34,38 @@ The checker reports missing requirements and does not install packages or start 
 python -m pip install pywinauto
 ```
 
+If Foxmail is installed outside the usual Windows locations, pass its executable path so the checker can verify it:
+
+```powershell
+python scripts/check_windows_foxmail.py --foxmail-path "G:\Foxmail7\Foxmail.exe"
+```
+
+## Local Pipeline Setup
+
+Run the local pipeline after EML files are available. It uses Python's standard library, SQLite, and no model call by default:
+
+```powershell
+python scripts/run_pipeline.py `
+  --input "<eml-export-folder>" `
+  --vault "<obsidian-vault>" `
+  --state "<local-work-folder>\email-state.sqlite"
+```
+
+The first run writes a model configuration template next to the state database. Review it before enabling models. Keep `OPENAI_API_KEY` in the operating-system environment, never in the config file or an Obsidian note.
+
+Enable model routing only after setting the environment variable:
+
+```powershell
+$env:OPENAI_API_KEY = "<api-key>"
+python scripts/run_pipeline.py `
+  --input "<eml-export-folder>" `
+  --vault "<obsidian-vault>" `
+  --state "<local-work-folder>\email-state.sqlite" `
+  --enable-models
+```
+
+Use `--dry-run` to inspect message and project counts without changing the state database or vault. The pipeline always performs deterministic parsing first. With models enabled, it uses `gpt-5.6-terra` at low reasoning for new-message extraction and only routes conflicts, technical attachments, or low-confidence items to `gpt-5.6-sol`.
+
 ## Input Gate
 
 Accept either:
@@ -86,6 +118,8 @@ python scripts/extract_eml.py --input "<eml-folder>" --output "<work-folder>/mes
 ```
 
 The output includes decoded headers, body text, attachment metadata, SHA-256 hashes, and a stable source path. Use `message_id`, `body_sha256`, and attachment hashes for deduplication. Do not send binary attachments or duplicate quoted threads to a model unless required.
+
+`scripts/run_pipeline.py` performs the same normalization internally, removes common reply history, signatures, and disclaimers before model calls, and records source hashes in SQLite. Re-running it skips model extraction for unchanged messages.
 
 ### 2. Low-Cost Classification
 
@@ -147,7 +181,7 @@ Do not copy email signatures, disclaimers, contact details, or repeated quotatio
 
 ### 5. Incremental Runs
 
-Store the normalized JSON and a run manifest outside the Obsidian note folder. On later runs, process only messages whose SHA-256 hash is new or changed. Rebuild only affected project notes; preserve user-authored additions under a `## 手工补充` section.
+Store the SQLite state database and run manifest outside the Obsidian note folder. On later runs, process only messages whose SHA-256 hash is new or changed. Rebuild only affected project notes; preserve user-authored additions under a `## 手工补充` section.
 
 ## Validation
 

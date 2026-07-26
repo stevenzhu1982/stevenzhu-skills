@@ -17,7 +17,7 @@ from typing import Any
 
 
 FOXMAIL_TITLE = re.compile(r".*foxmail.*", re.IGNORECASE)
-EXPORT_TITLE = re.compile(r"^(导出邮件|export emails?)$", re.IGNORECASE)
+EXPORT_TITLE = re.compile(r"^\s*(?:导出邮件|export emails?)(?:\s*(?:…|\.\.\.))?(?:\s*\(&.\))?\s*$", re.IGNORECASE)
 FOLDER_DIALOG_TITLE = re.compile(r".*(导出|export|选择文件夹|浏览文件夹|browse for folder|select folder).*", re.IGNORECASE)
 CONFIRM_TITLE = re.compile(r"^(确定|导出|保存|选择文件夹|ok|export|save|select folder)$", re.IGNORECASE)
 
