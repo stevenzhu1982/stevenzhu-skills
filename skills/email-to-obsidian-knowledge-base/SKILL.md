@@ -1,0 +1,110 @@
+---
+name: email-to-obsidian-knowledge-base
+description: Convert exported email folders into a local, source-traceable Obsidian knowledge base. Use when ingesting EML exports or IMAP-synced mail, extracting attachments, grouping email threads into projects, routing model effort by confidence, and generating linked Markdown notes with frontmatter, decisions, requirements, timelines, tasks, and source indexes.
+---
+
+# Email To Obsidian Knowledge Base
+
+Build a local-first, incremental knowledge base. Preserve source mail and attachments; produce concise, linked Obsidian notes rather than replacing source evidence.
+
+## Input Gate
+
+Accept either:
+
+- An `.eml` export directory, preferably preserving the original folder hierarchy.
+- A normalized IMAP export that provides individual RFC 822 messages.
+
+Do not parse Foxmail `Storage/.../Mails/...` files directly. They use a private binary format. Ask the user to export the selected folders as `.eml` or use IMAP.
+
+Confirm the input scope, intended Obsidian vault path, and exclusions before processing. Treat account configuration files, credentials, and unrelated private folders as out of scope.
+
+## Workflow
+
+1. Normalize the mail source.
+2. Classify and group messages.
+3. Escalate only uncertain or technically significant material.
+4. Render linked Obsidian notes.
+5. Validate evidence links, duplicates, and unresolved conflicts.
+
+### 1. Normalize
+
+Run the bundled parser before using a model:
+
+```powershell
+python scripts/extract_eml.py --input "<eml-folder>" --output "<work-folder>/messages.json" --copy-attachments "<vault>/附件"
+```
+
+The output includes decoded headers, body text, attachment metadata, SHA-256 hashes, and a stable source path. Use `message_id`, `body_sha256`, and attachment hashes for deduplication. Do not send binary attachments or duplicate quoted threads to a model unless required.
+
+### 2. Low-Cost Classification
+
+Use GPT-5.6 Terra with low reasoning for independent message extraction. Require JSON only:
+
+```json
+{
+  "project_candidates": ["..."],
+  "document_type": "requirement|decision|task|status|reference|other",
+  "facts": [{"claim": "...", "evidence": "message_id or source path"}],
+  "people_roles": [{"person": "...", "role": "..."}],
+  "dates": [{"date": "YYYY-MM-DD", "meaning": "..."}],
+  "tasks": [{"owner": "...", "action": "...", "due": "YYYY-MM-DD or null"}],
+  "conflicts": [],
+  "confidence": 0.0
+}
+```
+
+Use deterministic rules before model calls for file type, hash, dates, message IDs, headers, and basic reply-chain grouping.
+
+### 3. Escalation Rules
+
+Use Terra with higher reasoning to merge a thread or project when messages conflict, contain important decisions, or need a coherent project summary.
+
+Use GPT-5.6 Sol only for:
+
+- Technical or contractual interpretation with material consequences.
+- Diagram, scanned PDF, table, or drawing review after text/OCR extraction.
+- Conflicting dimensions, requirements, dates, owners, or approvals.
+- Final quality review of externally shared or high-value project notes.
+
+Never invent a resolution. Record unresolved items under `待确认` and cite the conflicting sources.
+
+### 4. Obsidian Output
+
+Create one project folder per stable project identity:
+
+```text
+<vault>/项目/<project-slug>/
+  00 项目索引 - <project>.md
+  01 技术要求与配置矩阵.md
+  02 决策记录.md
+  03 时间线与待办.md
+  04 原始邮件索引.md
+  附件/
+```
+
+Use YAML frontmatter with `title`, `aliases`, `tags`, `status`, `source-period`, and `source-count`. Include Chinese and English aliases for domain terms. Use wiki links between project notes and Markdown links for extracted attachments.
+
+For every material fact, include a date and source reference in the relevant note. Keep these categories separate:
+
+- Requirements: requested conditions and acceptance criteria.
+- Decisions: outcome, date, rationale, effect, and source.
+- Timeline: dated events only.
+- Tasks: owner, action, due date, status, and source.
+- Risks or open questions: unresolved issue, impact, next action, and source.
+
+Do not copy email signatures, disclaimers, contact details, or repeated quotation history into summary notes unless they are essential evidence.
+
+### 5. Incremental Runs
+
+Store the normalized JSON and a run manifest outside the Obsidian note folder. On later runs, process only messages whose SHA-256 hash is new or changed. Rebuild only affected project notes; preserve user-authored additions under a `## 手工补充` section.
+
+## Validation
+
+Before handing off:
+
+1. Verify every generated wiki link resolves.
+2. Verify each decision, task, and conflict has a source reference.
+3. Verify duplicate messages and duplicate attachments are not represented as separate facts.
+4. Verify unconfirmed values are marked as pending rather than stated as final.
+5. Report message count, attachment count, project count, skipped files, and items escalated for review.
+

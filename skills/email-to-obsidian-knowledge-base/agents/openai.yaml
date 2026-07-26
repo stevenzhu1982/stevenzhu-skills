@@ -1,0 +1,4 @@
+interface:
+  display_name: "Email to Obsidian Knowledge Base"
+  short_description: "Turn exported email into linked Obsidian notes"
+  default_prompt: "Use $email-to-obsidian-knowledge-base to turn this exported email folder into an Obsidian knowledge base."
