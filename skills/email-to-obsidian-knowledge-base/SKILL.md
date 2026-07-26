@@ -7,6 +7,21 @@ description: Convert exported email folders into a local, source-traceable Obsid
 
 Build a local-first, incremental knowledge base. Preserve source mail and attachments; produce concise, linked Obsidian notes rather than replacing source evidence.
 
+## Required Preflight
+
+Before exporting or processing any mail, guide the user through this checklist in order. Do not start Foxmail UI automation or write to an Obsidian Vault until the user confirms the relevant choices.
+
+1. Confirm this is a Windows computer with Foxmail, Python, Git, and Obsidian installed.
+2. Confirm the skill has been installed from the repository and Codex has been restarted.
+3. Confirm the target Obsidian Vault already exists. Ask the user to choose it; never create or guess a Vault location.
+4. Ask the user for the Foxmail export scope: account, folder, and any exclusion such as spam, deleted mail, or personal folders.
+5. If the user provides a Foxmail folder-tree screenshot, inspect it to identify the visible account and folders, then ask for an explicit instruction naming the exact folder to export. A screenshot is evidence for navigation, not authorization to export.
+6. Ask the user to select that exact folder in the open Foxmail window and confirm that selection before running `--open-dialog` or `--confirm-export`.
+7. Run the prerequisites checker and resolve only the reported requirements.
+8. Use the setup wizard to collect the EML export folder, selected Obsidian Vault, and local state-database path. The wizard displays these choices before it writes the local configuration.
+
+Stop and ask for clarification whenever the folder screenshot is unclear, the selected Foxmail folder cannot be verified, or the target Vault is ambiguous. Never use coordinate-based clicking as a fallback.
+
 ## First-Run Setup on Windows
 
 After cloning this repository, make the skill discoverable without copying it into a second location. Replace `<repo-path>` with the local clone path:
@@ -21,6 +36,18 @@ New-Item -ItemType Junction -Path $target -Target $source | Out-Null
 ```
 
 Restart Codex after creating the junction so it discovers the skill. Updating the cloned repository later updates the installed skill automatically.
+
+### New Computer Sequence
+
+Use this order on a new computer:
+
+1. Clone this repository and create the junction above.
+2. Restart Codex and invoke this skill.
+3. Complete the required preflight checklist. When choosing the Foxmail folder, the user may send a screenshot of the visible folder tree and then give an explicit folder instruction.
+4. Export the confirmed Foxmail folder to a user-chosen EML directory.
+5. Run the setup wizard and choose the existing Obsidian Vault.
+6. Run the pipeline using the generated configuration.
+7. Review the generated `10 Projects` notes in Obsidian before processing additional folders.
 
 Check the Windows/Foxmail prerequisites before the first export:
 
@@ -99,6 +126,8 @@ Confirm the input scope, intended Obsidian vault path, and exclusions before pro
 ## Windows Foxmail Export
 
 Use `scripts/export_foxmail_folder.py` only on Windows and only after the user has opened Foxmail and selected the intended account folder. The module does not read Foxmail's private storage, launch Foxmail, send mail, sync mail, or delete mail.
+
+When a user supplies a screenshot of the Foxmail folder tree, use it to discuss the folder hierarchy and confirm the exact requested scope. The user must still select the requested folder in Foxmail and explicitly confirm it; the script then verifies accessible UI controls where possible. It is valid to export manually if the UI cannot be verified.
 
 Inspect the detected Foxmail window before any UI action:
 
