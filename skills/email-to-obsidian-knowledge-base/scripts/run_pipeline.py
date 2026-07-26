@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -21,12 +22,17 @@ from extract_eml import _extract_message
 
 
 DEFAULT_CONFIG = {
+    "paths": {
+        "eml_input": "",
+        "obsidian_vault": "",
+        "state_database": "",
+    },
     "models": {
         "low": {"model": "gpt-5.6-terra", "reasoning_effort": "low"},
         "review": {"model": "gpt-5.6-sol", "reasoning_effort": "high"},
     },
-    "project_root": "项目",
-    "attachment_root": "_邮件附件",
+    "project_root": "10 Projects",
+    "attachment_root": "90 Attachments/Email",
 }
 REPLY_MARKERS = [
     re.compile(pattern, re.IGNORECASE | re.MULTILINE)
@@ -362,6 +368,10 @@ def _load_config(path: Path, write: bool) -> dict[str, Any]:
     return json.loads(json.dumps(DEFAULT_CONFIG))
 
 
+def _configured_path(value: Any) -> Path | None:
+    return Path(value) if isinstance(value, str) and value.strip() else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Incrementally build an Obsidian knowledge base from EML exports.")
     parser.add_argument("--input", type=Path, help="EML export directory")
@@ -381,28 +391,37 @@ def main() -> int:
         args.init_config.write_text(json.dumps(DEFAULT_CONFIG, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"Wrote default configuration: {args.init_config}")
         return 0
-    if not args.input or not args.vault or not args.state:
-        parser.error("--input, --vault, and --state are required unless --init-config is used")
-    if not args.input.is_dir():
-        parser.error(f"Input directory does not exist: {args.input}")
+    config_path = args.config or (args.state.with_suffix(".config.json") if args.state else None)
+    if args.config and not args.config.exists():
+        parser.error(f"Configuration does not exist: {args.config}. Run scripts/setup_pipeline.py first")
+    if config_path:
+        config = _load_config(config_path, write=not args.dry_run)
+    else:
+        config = copy.deepcopy(DEFAULT_CONFIG)
+    config_paths = config.get("paths", {})
+    input_path = args.input or _configured_path(config_paths.get("eml_input"))
+    vault_path = args.vault or _configured_path(config_paths.get("obsidian_vault"))
+    state_path = args.state or _configured_path(config_paths.get("state_database"))
+    if not input_path or not vault_path or not state_path:
+        parser.error("Provide --input, --vault, and --state, or run scripts/setup_pipeline.py and use --config")
+    if not input_path.is_dir():
+        parser.error(f"Input directory does not exist: {input_path}")
     if args.max_body_chars < 1:
         parser.error("--max-body-chars must be positive")
     if args.enable_models and not os.environ.get("OPENAI_API_KEY"):
         parser.error("OPENAI_API_KEY must be set before --enable-models is used")
 
-    config_path = args.config or args.state.with_suffix(".config.json")
-    config = _load_config(config_path, write=not args.dry_run)
-    attachment_dir = args.vault / config["attachment_root"]
-    if args.dry_run and args.state.exists():
-        connection = sqlite3.connect(f"file:{args.state.as_posix()}?mode=ro", uri=True)
+    attachment_dir = vault_path / config["attachment_root"]
+    if args.dry_run and state_path.exists():
+        connection = sqlite3.connect(f"file:{state_path.as_posix()}?mode=ro", uri=True)
     else:
-        connection = _connect_state(args.state) if not args.dry_run else sqlite3.connect(":memory:")
+        connection = _connect_state(state_path) if not args.dry_run else sqlite3.connect(":memory:")
     known = _load_records(connection)
     records: list[dict[str, Any]] = []
     new_count = 0
     review_count = 0
 
-    for path in sorted(args.input.rglob("*.eml")):
+    for path in sorted(input_path.rglob("*.eml")):
         message = _extract_message(path, attachment_dir if not args.dry_run else None, args.max_body_chars)
         message["clean_body"] = _clean_new_content(str(message.get("body", "")))
         known_record = known.get(message["file_sha256"])
@@ -432,12 +451,14 @@ def main() -> int:
     if not args.dry_run:
         connection.commit()
         for slug, project_messages in projects.items():
-            _render_project(args.vault, slug, titles[slug], project_messages, config)
+            _render_project(vault_path, slug, titles[slug], project_messages, config)
     connection.close()
 
     manifest = {
         "generated_at": _now(),
-        "input": str(args.input),
+        "input": str(input_path),
+        "vault": str(vault_path),
+        "state": str(state_path),
         "message_count": len(records),
         "new_message_count": new_count,
         "project_count": len(projects),
@@ -446,8 +467,8 @@ def main() -> int:
         "dry_run": args.dry_run,
     }
     if not args.dry_run:
-        manifest["validation"] = _validate_vault(args.vault, projects, config)
-        manifest_path = args.state.with_suffix(".last-run.json")
+        manifest["validation"] = _validate_vault(vault_path, projects, config)
+        manifest_path = state_path.with_suffix(".last-run.json")
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         manifest["run_manifest"] = str(manifest_path)
     print(json.dumps(manifest, ensure_ascii=False, indent=2))

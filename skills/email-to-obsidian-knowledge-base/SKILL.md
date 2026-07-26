@@ -42,29 +42,48 @@ python scripts/check_windows_foxmail.py --foxmail-path "G:\Foxmail7\Foxmail.exe"
 
 ## Local Pipeline Setup
 
-Run the local pipeline after EML files are available. It uses Python's standard library, SQLite, and no model call by default:
+On the first run, use the setup wizard. It prompts for the EML export directory, an existing Obsidian Vault directory, and a local SQLite state path. These paths are user-defined. It writes a local configuration outside the Vault:
 
 ```powershell
-python scripts/run_pipeline.py `
-  --input "<eml-export-folder>" `
-  --vault "<obsidian-vault>" `
-  --state "<local-work-folder>\email-state.sqlite"
+python scripts/setup_pipeline.py
 ```
 
-The first run writes a model configuration template next to the state database. Review it before enabling models. Keep `OPENAI_API_KEY` in the operating-system environment, never in the config file or an Obsidian note.
+Run the pipeline with the generated configuration. It uses Python's standard library, SQLite, and no model call by default:
+
+```powershell
+python scripts/run_pipeline.py --config "<local-config.json>"
+```
+
+Keep `OPENAI_API_KEY` in the operating-system environment, never in the config file or an Obsidian note.
 
 Enable model routing only after setting the environment variable:
 
 ```powershell
 $env:OPENAI_API_KEY = "<api-key>"
-python scripts/run_pipeline.py `
-  --input "<eml-export-folder>" `
-  --vault "<obsidian-vault>" `
-  --state "<local-work-folder>\email-state.sqlite" `
-  --enable-models
+python scripts/run_pipeline.py --config "<local-config.json>" --enable-models
 ```
 
 Use `--dry-run` to inspect message and project counts without changing the state database or vault. The pipeline always performs deterministic parsing first. With models enabled, it uses `gpt-5.6-terra` at low reasoning for new-message extraction and only routes conflicts, technical attachments, or low-confidence items to `gpt-5.6-sol`.
+
+### Obsidian Vault Layout
+
+Obsidian does not impose a fixed folder structure, but this skill writes only standard Markdown and attachments inside the selected Vault using this layout:
+
+```text
+<vault>/
+  10 Projects/
+    <project-slug>/
+      00 项目索引 - <project>.md
+      01 技术要求与配置矩阵.md
+      02 决策记录.md
+      03 时间线与待办.md
+      04 原始邮件索引.md
+  90 Attachments/
+    Email/
+      <hash>-<attachment-name>
+```
+
+Keep raw `.eml` exports, the SQLite state database, local configuration, and run manifests outside the Vault. This keeps search results focused on useful notes while every note continues to reference its source file name and attachment hash.
 
 ## Input Gate
 
@@ -155,16 +174,16 @@ Never invent a resolution. Record unresolved items under `待确认` and cite th
 
 ### 4. Obsidian Output
 
-Create one project folder per stable project identity:
+Create one project folder per stable project identity under `10 Projects`:
 
 ```text
-<vault>/项目/<project-slug>/
+<vault>/10 Projects/<project-slug>/
   00 项目索引 - <project>.md
   01 技术要求与配置矩阵.md
   02 决策记录.md
   03 时间线与待办.md
   04 原始邮件索引.md
-  附件/
+<vault>/90 Attachments/Email/
 ```
 
 Use YAML frontmatter with `title`, `aliases`, `tags`, `status`, `source-period`, and `source-count`. Include Chinese and English aliases for domain terms. Use wiki links between project notes and Markdown links for extracted attachments.
