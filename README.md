@@ -57,6 +57,15 @@ Skills discovered from Douyin author 齐云2036's agent skill installation guide
 | [subagent-driven-development](skills/subagent-driven-development) | Parallel subagent execution |
 | [finishing-a-development-branch](skills/finishing-a-development-branch) | Structured branch completion workflow |
 
+#### Matt Pocock Skills
+
+Synced from [mattpocock/skills](https://github.com/mattpocock/skills) at commit [`6654f6b`](https://github.com/mattpocock/skills/commit/6654f6b60cd9d5be8b54c6fafe44346dabeb3b76) on 2026-09-01. The upstream category folders are flattened so every skill remains directly installable from `skills/<name>`. See the upstream [MIT license](licenses/mattpocock-skills-LICENSE).
+
+- **Engineering:** [ask-matt](skills/ask-matt), [code-review](skills/code-review), [codebase-design](skills/codebase-design), [diagnosing-bugs](skills/diagnosing-bugs), [domain-modeling](skills/domain-modeling), [grill-with-docs](skills/grill-with-docs), [implement](skills/implement), [improve-codebase-architecture](skills/improve-codebase-architecture), [prototype](skills/prototype), [research](skills/research), [resolving-merge-conflicts](skills/resolving-merge-conflicts), [setup-matt-pocock-skills](skills/setup-matt-pocock-skills), [tdd](skills/tdd), [to-spec](skills/to-spec), [to-tickets](skills/to-tickets), [triage](skills/triage), [wayfinder](skills/wayfinder), [wizard](skills/wizard)
+- **Productivity:** [grill-me](skills/grill-me), [grilling](skills/grilling), [handoff](skills/handoff), [teach](skills/teach), [to-questionnaire](skills/to-questionnaire), [wait-what](skills/wait-what), [writing-for-agents](skills/writing-for-agents)
+- **Miscellaneous:** [git-guardrails-claude-code](skills/git-guardrails-claude-code), [migrate-to-shoehorn](skills/migrate-to-shoehorn), [scaffold-exercises](skills/scaffold-exercises), [setup-pre-commit](skills/setup-pre-commit)
+- **In progress:** [claude-handoff](skills/claude-handoff), [implement-spec](skills/implement-spec), [loop-me](skills/loop-me), [retro](skills/retro), [setup-ts-deep-modules](skills/setup-ts-deep-modules), [writing-beats](skills/writing-beats), [writing-fragments](skills/writing-fragments), [writing-shape](skills/writing-shape)
+
 ### Previously Installed Skills
 - [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) - Academic research skills
 - [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) - Scientific research skills (137 skills)
@@ -80,4 +89,4 @@ cp -r ~/stevenzhu-skills/skills/* ~/.claude/skills/
 cp -r ~/stevenzhu-skills/skills/find-skills ~/.claude/skills/
 ```
 
-## Total Skills: 310+
+## Total Top-Level Skill Directories: 351
