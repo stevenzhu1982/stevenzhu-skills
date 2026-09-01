@@ -66,6 +66,12 @@ Synced from [mattpocock/skills](https://github.com/mattpocock/skills) at commit 
 - **Miscellaneous:** [git-guardrails-claude-code](skills/git-guardrails-claude-code), [migrate-to-shoehorn](skills/migrate-to-shoehorn), [scaffold-exercises](skills/scaffold-exercises), [setup-pre-commit](skills/setup-pre-commit)
 - **In progress:** [claude-handoff](skills/claude-handoff), [implement-spec](skills/implement-spec), [loop-me](skills/loop-me), [retro](skills/retro), [setup-ts-deep-modules](skills/setup-ts-deep-modules), [writing-beats](skills/writing-beats), [writing-fragments](skills/writing-fragments), [writing-shape](skills/writing-shape)
 
+#### Agency Agents Skills
+
+273 specialist agents converted to standard Agent Skills from [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) at commit [`3c95888`](https://github.com/msitarzewski/agency-agents/commit/3c9588880b7cafaec325a104899fd8bbe27e7d72) on 2026-09-01. The conversion uses the upstream `convert.sh --tool antigravity` implementation, which emits portable `agency-<name>/SKILL.md` packages. The collection covers 18 divisions including engineering, design, marketing, security, testing, research, finance, healthcare, and specialized roles. See the upstream [MIT license](licenses/agency-agents-LICENSE).
+
+Examples: [agency-frontend-developer](skills/agency-frontend-developer), [agency-backend-architect](skills/agency-backend-architect), [agency-code-reviewer](skills/agency-code-reviewer), [agency-application-security-engineer](skills/agency-application-security-engineer), and [agency-agents-orchestrator](skills/agency-agents-orchestrator).
+
 ### Previously Installed Skills
 - [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) - Academic research skills
 - [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) - Scientific research skills (137 skills)
@@ -85,8 +91,11 @@ git clone git@github.com:stevenzhu1982/stevenzhu-skills.git ~/stevenzhu-skills
 # Install all skills to Claude Code
 cp -r ~/stevenzhu-skills/skills/* ~/.claude/skills/
 
+# Install all skills to Codex
+cp -r ~/stevenzhu-skills/skills/* ~/.agents/skills/
+
 # Or install individual skills
 cp -r ~/stevenzhu-skills/skills/find-skills ~/.claude/skills/
 ```
 
-## Total Top-Level Skill Directories: 351
+## Total Top-Level Skill Directories: 624
