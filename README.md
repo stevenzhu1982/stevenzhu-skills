@@ -72,6 +72,12 @@ Synced from [mattpocock/skills](https://github.com/mattpocock/skills) at commit 
 
 Examples: [agency-frontend-developer](skills/agency-frontend-developer), [agency-backend-architect](skills/agency-backend-architect), [agency-code-reviewer](skills/agency-code-reviewer), [agency-application-security-engineer](skills/agency-application-security-engineer), and [agency-agents-orchestrator](skills/agency-agents-orchestrator).
 
+#### OpenMAIC Skills
+
+24 educational and interactive-learning skills synced from [THU-MAIC/OpenMAIC](https://github.com/THU-MAIC/OpenMAIC) at commit [`ebf665f`](https://github.com/THU-MAIC/OpenMAIC/commit/ebf665f316372d6ee875bd50dac1e04662d5a519) on 2026-09-13. The `openmaic` skill is kept under its upstream name. The 23 `agent-runtime` skills use an `openmaic-` prefix to preserve the existing `deep-research` skill and make their source clear. See the upstream [MIT license](licenses/openmaic-LICENSE).
+
+Examples: [openmaic](skills/openmaic), [openmaic-curriculum-planner](skills/openmaic-curriculum-planner), [openmaic-deep-research](skills/openmaic-deep-research), [openmaic-feynman-learning](skills/openmaic-feynman-learning), and [openmaic-slide-craft](skills/openmaic-slide-craft).
+
 ### Previously Installed Skills
 - [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) - Academic research skills
 - [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) - Scientific research skills (137 skills)
@@ -98,4 +104,4 @@ cp -r ~/stevenzhu-skills/skills/* ~/.agents/skills/
 cp -r ~/stevenzhu-skills/skills/find-skills ~/.claude/skills/
 ```
 
-## Total Top-Level Skill Directories: 624
+## Total Top-Level Skill Directories: 648
