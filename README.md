@@ -78,6 +78,10 @@ Examples: [agency-frontend-developer](skills/agency-frontend-developer), [agency
 
 Examples: [openmaic](skills/openmaic), [openmaic-curriculum-planner](skills/openmaic-curriculum-planner), [openmaic-deep-research](skills/openmaic-deep-research), [openmaic-feynman-learning](skills/openmaic-feynman-learning), and [openmaic-slide-craft](skills/openmaic-slide-craft).
 
+#### Agent Reach
+
+[agent-reach](skills/agent-reach) is synced from [Panniantong/Agent-Reach v1.6.1](https://github.com/Panniantong/Agent-Reach/releases/tag/v1.6.1). It adds read-only search and content retrieval for supported platforms. For a new Codex machine, install `skills/agent-reach` and follow its first-time setup to install and verify the CLI. See the upstream [MIT license](licenses/agent-reach-LICENSE).
+
 ### Previously Installed Skills
 - [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) - Academic research skills
 - [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) - Scientific research skills (137 skills)
@@ -104,4 +108,4 @@ cp -r ~/stevenzhu-skills/skills/* ~/.agents/skills/
 cp -r ~/stevenzhu-skills/skills/find-skills ~/.claude/skills/
 ```
 
-## Total Top-Level Skill Directories: 648
+## Total Top-Level Skill Directories: 649
