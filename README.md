@@ -82,6 +82,12 @@ Examples: [openmaic](skills/openmaic), [openmaic-curriculum-planner](skills/open
 
 [agent-reach](skills/agent-reach) is synced from [Panniantong/Agent-Reach v1.6.1](https://github.com/Panniantong/Agent-Reach/releases/tag/v1.6.1). It adds read-only search and content retrieval for supported platforms. For a new Codex machine, install `skills/agent-reach` and follow its first-time setup to install and verify the CLI. See the upstream [MIT license](licenses/agent-reach-LICENSE).
 
+#### JourniOne Planning Skills
+
+[travel-journal-creator](skills/travel-journal-creator) contains the complete JourniOne Planning Skills package, version 1.0.3, synced from [JourniOne-ai/JourniOne-Planning-Skills](https://github.com/JourniOne-ai/JourniOne-Planning-Skills) at commit [`a39ba38`](https://github.com/JourniOne-ai/JourniOne-Planning-Skills/commit/a39ba380090aba47c6b58e15b792ae3208b2efcd) on 2026-12-10. All upstream files are preserved unchanged, including the scripts, references, playbooks, assets, and [MIT license](licenses/journione-planning-skills-LICENSE).
+
+This sync is a source backup only: it does not install the skill into the local runtime or enable TourMind, Kiwi, MCP servers, external APIs, or telemetry. Before running it, review the package's [privacy policy](skills/travel-journal-creator/PRIVACY.md) and [dependencies](skills/travel-journal-creator/DEPENDENCIES.md), and explicitly choose which services to configure. Generating or uploading a Travel Journal requires user authorization; copying this package is not authorization to send trip or personal data to external services.
+
 ### Previously Installed Skills
 - [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) - Academic research skills
 - [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) - Scientific research skills (137 skills)
@@ -108,4 +114,4 @@ cp -r ~/stevenzhu-skills/skills/* ~/.agents/skills/
 cp -r ~/stevenzhu-skills/skills/find-skills ~/.claude/skills/
 ```
 
-## Total Top-Level Skill Directories: 649
+## Total Top-Level Skill Directories: 650
